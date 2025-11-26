@@ -40,11 +40,36 @@ export class BrowserTools {
                 width: { type: 'number', default: 1280 },
                 height: { type: 'number', default: 720 }
               },
-              description: 'Viewport size'
+              description: 'Viewport size (ignored if responsive is true)'
+            },
+            responsive: {
+              type: 'boolean',
+              description: 'Enable responsive mode with no fixed viewport (passes null to Playwright)',
+              default: false
             },
             userAgent: {
               type: 'string',
               description: 'User agent string'
+            },
+            channel: {
+              type: 'string',
+              enum: ['chrome', 'chrome-beta', 'chrome-dev', 'chrome-canary', 'msedge', 'msedge-beta', 'msedge-dev', 'msedge-canary'],
+              description: 'Use installed browser instead of bundled Playwright browser. Enables features like password manager.'
+            },
+            args: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Additional browser launch arguments (e.g., ["--disable-extensions"])'
+            },
+            ignoreDefaultArgs: {
+              type: 'array',
+              items: { type: 'string' },
+              description: 'Array of Playwright default args to ignore (e.g., ["--enable-automation"])'
+            },
+            persistent: {
+              type: ['boolean', 'string'],
+              description: 'Use persistent browser context to preserve cookies/localStorage across sessions. true = auto temp directory, string = custom userDataDir path',
+              default: false
             },
             metadata: {
               type: 'object',
@@ -500,8 +525,13 @@ export class BrowserTools {
             {
               browserType: args.browserType || 'chromium',
               headless: args.headless ?? true,
-              viewport: args.viewport || { width: 1280, height: 720 },
-              userAgent: args.userAgent
+              viewport: args.responsive ? null : (args.viewport || { width: 1280, height: 720 }),
+              responsive: args.responsive ?? false,
+              userAgent: args.userAgent,
+              channel: args.channel,
+              args: args.args,
+              ignoreDefaultArgs: args.ignoreDefaultArgs,
+              persistent: args.persistent ?? false
             },
             args.metadata
           );
